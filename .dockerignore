@@ -1,0 +1,15 @@
+.env
+.git
+.idea
+.vscode
+__pycache__
+*.pyc
+*.log
+.pytest_cache
+.mypy_cache
+.ruff_cache
+volumes
+mysql_data
+milvus_data
+minio_data
+etcd_data

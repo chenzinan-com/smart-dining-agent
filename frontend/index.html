@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>友谊快餐 · 智能点餐</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .chat-card {
+      width: 100%;
+      max-width: 860px;
+      height: 92vh;
+      max-height: 820px;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: linear-gradient(135deg, #d94f3b 0%, #b53d2c 100%);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .chat-header .avatar {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .chat-header .info {
+      flex: 1;
+    }
+    .chat-header .info h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .chat-header .info .status {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .chat-header .info .status .dot {
+      width: 8px;
+      height: 8px;
+      background: #7ed321;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse-dot 1.8s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .chat-header .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-header .actions button {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-header .actions button:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 24px 28px 12px 28px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #d0d5dd;
+      border-radius: 10px;
+    }
+    .message {
+      max-width: 78%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.65;
+      word-break: break-word;
+      animation: fadeUp 0.3s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #d94f3b, #c43d2a);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .message.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #e9edf2;
+      border-bottom-left-radius: 4px;
+    }
+    .message .time {
+      font-size: 11px;
+      opacity: 0.6;
+      margin-top: 6px;
+      display: block;
+      text-align: right;
+    }
+    .message.user .time {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .message.bot .time {
+      color: #94a3b8;
+    }
+    .typing-indicator {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid #e9edf2;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      padding: 14px 22px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .typing-indicator .dot {
+      width: 9px;
+      height: 9px;
+      background: #cbd5e1;
+      border-radius: 50%;
+      animation: typing-bounce 1.4s infinite ease-in-out;
+    }
+    .typing-indicator .dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .typing-indicator .dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    @keyframes typing-bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-8px); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .chat-input-area {
+      padding: 16px 24px 20px 24px;
+      background: #ffffff;
+      border-top: 1px solid #edf2f7;
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .chat-input-area .input-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #f1f4f9;
+      border-radius: 40px;
+      padding: 0 18px;
+      transition: background 0.2s, box-shadow 0.2s;
+      border: 1px solid transparent;
+    }
+    .chat-input-area .input-wrapper:focus-within {
+      background: #ffffff;
+      border-color: #d94f3b;
+      box-shadow: 0 0 0 4px rgba(217, 79, 59, 0.08);
+    }
+    .chat-input-area .input-wrapper i {
+      color: #94a3b8;
+      font-size: 16px;
+      margin-right: 10px;
+    }
+    .chat-input-area .input-wrapper input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 14px 0;
+      font-size: 15px;
+      outline: none;
+      color: #1e293b;
+      font-weight: 400;
+    }
+    .chat-input-area .input-wrapper input::placeholder {
+      color: #94a3b8;
+    }
+    .chat-input-area .input-wrapper input:disabled {
+      opacity: 0.5;
+    }
+    .chat-input-area .btn-send {
+      background: linear-gradient(135deg, #d94f3b, #b53d2c);
+      color: #fff;
+      border: none;
+      border-radius: 40px;
+      padding: 0 32px;
+      height: 52px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(217, 79, 59, 0.25);
+    }
+    .chat-input-area .btn-send:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(217, 79, 59, 0.3);
+    }
+    .chat-input-area .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .chat-input-area .btn-send i {
+      font-size: 16px;
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .chat-card { height: 96vh; max-height: none; border-radius: 20px; }
+      .chat-header { padding: 16px 18px; }
+      .chat-header .avatar { width: 40px; height: 40px; font-size: 20px; }
+      .chat-header .info h1 { font-size: 16px; }
+      .chat-messages { padding: 16px 16px 8px 16px; }
+      .message { max-width: 90%; font-size: 14px; padding: 10px 14px; }
+      .chat-input-area { padding: 12px 16px 16px 16px; flex-wrap: wrap; gap: 8px; }
+      .chat-input-area .input-wrapper { padding: 0 14px; flex: 1 1 100%; }
+      .chat-input-area .input-wrapper input { padding: 12px 0; font-size: 15px; }
+      .chat-input-area .btn-send { height: 46px; padding: 0 22px; font-size: 14px; flex: 1; justify-content: center; }
+      .chat-input-area .btn-send span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-card">
+  <div class="chat-header">
+    <div class="avatar"><i class="fas fa-utensils"></i></div>
+    <div class="info">
+      <h1>友谊快餐 · 智能点餐</h1>
+      <div class="status"><span class="dot"></span>在线 · 随时为您服务</div>
+    </div>
+    <div class="actions">
+      <button id="clearBtn" title="清空对话"><i class="fas fa-eraser"></i></button>
+      <button id="refreshBtn" title="重新开始"><i class="fas fa-rotate"></i></button>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="chat-input-area">
+    <div class="input-wrapper">
+      <i class="fas fa-pen"></i>
+      <input type="text" id="chatInput" placeholder="输入您的需求，比如：有什么菜？" autocomplete="off" />
+    </div>
+    <button class="btn-send" id="sendBtn"><i class="fas fa-paper-plane"></i><span>发送</span></button>
+  </div>
+</div>
+
+<script>
+  // ===== DOM =====
+  const messagesEl = document.getElementById('chatMessages');
+  const inputEl = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const refreshBtn = document.getElementById('refreshBtn');
+
+  // ===== 配置 =====
+  const API_URL = '/chat';
+  let sessionId = 'frontend_' + Date.now();
+  let isWaiting = false;
+
+  // ===== 工具 =====
+  function getTime() {
+    return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ===== 渲染 =====
+  function appendMessage(content, role, isPlaceholder = false) {
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+    if (isPlaceholder) {
+      div.classList.add('typing-indicator');
+      div.innerHTML = `<span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
+    } else {
+      div.innerHTML = content.replace(/\n/g, '<br />');
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'time';
+      timeSpan.textContent = getTime();
+      div.appendChild(timeSpan);
+    }
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function setWelcome() {
+    const div = document.createElement('div');
+    div.className = 'message bot';
+    div.innerHTML = `
+      <strong>🍜 欢迎光临友谊快餐！</strong><br /><br />
+      我是您的智能点餐助手，可以帮您：<br />
+      • 📋 查看完整菜单<br />
+      • 🔥 根据口味推荐菜品<br />
+      • 📅 快速预订座位<br />
+      • 🗺️ 查询餐厅位置<br /><br />
+      试试对我说：<em>“有什么菜推荐？”</em> 或 <em>“帮我订个4人桌”</em>
+      <span class="time">${getTime()}</span>
+    `;
+    messagesEl.appendChild(div);
+  }
+
+  function setWaiting(waiting) {
+    isWaiting = waiting;
+    sendBtn.disabled = waiting;
+    inputEl.disabled = waiting;
+    if (!waiting) inputEl.focus();
+  }
+
+  function clearChat() {
+    messagesEl.innerHTML = '';
+    setWelcome();
+    sessionId = 'frontend_' + Date.now();
+  }
+
+  // ===== 发送消息 =====
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isWaiting) return;
+
+    inputEl.value = '';
+    setWaiting(true);
+
+    appendMessage(text, 'user');
+    const botPlaceholder = appendMessage('', 'bot', true);
+
+    try {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, session_id: sessionId }),
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let fullReply = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.type === 'chunk') {
+                fullReply += data.content;
+                botPlaceholder.className = 'message bot';
+                botPlaceholder.innerHTML = fullReply.replace(/\n/g, '<br />');
+              }
+            } catch (e) {}
+          }
+        }
+      }
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'time';
+      timeSpan.textContent = getTime();
+      botPlaceholder.appendChild(timeSpan);
+
+    } catch (err) {
+      console.error('请求失败:', err);
+      botPlaceholder.className = 'message bot';
+      botPlaceholder.textContent = '无法连接到后端服务，请确认服务已启动。';
+    } finally {
+      setWaiting(false);
+    }
+  }
+
+  // ===== 事件 =====
+  sendBtn.addEventListener('click', sendMessage);
+  inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
+  clearBtn.addEventListener('click', clearChat);
+  refreshBtn.addEventListener('click', () => { if (confirm('确定要重新开始吗？')) clearChat(); });
+
+  // ===== 启动 =====
+  setWelcome();
+  inputEl.focus();
+  console.log('🍜 智能点餐助手已启动');
+</script>
+
+</body>
+</html>
