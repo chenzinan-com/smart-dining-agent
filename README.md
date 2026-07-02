@@ -2,6 +2,16 @@
 
 一个基于 FastAPI、LangChain/LangGraph、MySQL 和 Milvus 的智能点餐助手 Demo。用户可以通过网页聊天窗口查询菜单、按口味推荐菜品，并创建到店预约。
 
+## 界面预览
+
+首页界面：
+
+![首页界面](docs/images/home.png)
+
+智能对话与预约演示：
+
+![智能对话演示](docs/images/chat-demo.png)
+
 ## 功能亮点
 
 - 智能对话：使用 DeepSeek Chat 作为对话模型，负责理解用户需求并调用工具。
